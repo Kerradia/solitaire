@@ -276,6 +276,23 @@ $('stats-dialog').addEventListener('close', () => { clockAt = performance.now();
 
 $('rules').addEventListener('click', () => $('rules-dialog').showModal());
 
+// --- Menu des écrans étroits : style.css le remplace par une rangée de boutons sinon ---
+
+function openMenu(open) {
+  $('menu').classList.toggle('open', open);
+  $('menu-button').setAttribute('aria-expanded', open);
+}
+$('menu-button').addEventListener('click', () => openMenu(!$('menu').classList.contains('open')));
+$('menu').addEventListener('click', () => openMenu(false));
+document.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('#menu, #menu-button')) openMenu(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !$('menu').classList.contains('open')) return;
+  openMenu(false);
+  $('menu-button').focus();
+});
+
 // --- Indices ---
 
 let hintTimer;
