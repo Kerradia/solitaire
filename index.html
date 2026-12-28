@@ -8,17 +8,17 @@
 </head>
 <body>
 <header>
-  <h1>Solitaire</h1>
+  <h1 data-text="heading">Solitaire</h1>
   <p id="status" role="status"></p>
-  <p id="score">Coups : <span id="moves">0</span> · Indices : <span id="hints">0</span> · Temps : <span id="time">0:00</span></p>
-  <button id="finish" hidden>Terminer</button>
-  <button id="hint" title="Touche I">Indice</button>
-  <button id="undo" title="Ctrl + Z">Annuler</button>
-  <button id="restart" title="Reprendre la même donne depuis le début">Recommencer</button>
-  <button id="rules">Règles</button>
-  <button id="stats">Statistiques</button>
-  <button id="settings">Réglages</button>
-  <button id="new-game">Nouvelle partie</button>
+  <p id="score"><span data-text="movesLabel">Coups :</span> <span id="moves">0</span> · <span data-text="hintsLabel">Indices :</span> <span id="hints">0</span> · <span data-text="timeLabel">Temps :</span> <span id="time">0:00</span></p>
+  <button id="finish" data-text="finish" hidden>Terminer</button>
+  <button id="hint" data-text="hint" data-tip="hintTip" title="Touche I">Indice</button>
+  <button id="undo" data-text="undo" data-tip="undoTip" title="Ctrl + Z">Annuler</button>
+  <button id="restart" data-text="restart" data-tip="restartTip" title="Reprendre la même donne depuis le début">Recommencer</button>
+  <button id="rules" data-text="rules">Règles</button>
+  <button id="stats" data-text="stats">Statistiques</button>
+  <button id="settings" data-text="settings">Réglages</button>
+  <button id="new-game" data-text="newGame">Nouvelle partie</button>
 </header>
 <main id="board"></main>
 <p id="blocked" role="status" hidden></p>
@@ -29,13 +29,13 @@
   <p id="dialog-text"></p>
   <form method="dialog">
     <button id="dialog-cancel" value="cancel"></button>
-    <button id="dialog-ok" value="ok">Nouvelle partie</button>
+    <button id="dialog-ok" value="ok"></button>
   </form>
 </dialog>
 
 <dialog id="rules-dialog">
-  <h2>Règles et conseils</h2>
-  <div class="rules" tabindex="0">
+  <h2 data-text="rulesTitle">Règles et conseils</h2>
+  <div class="rules" lang="fr" tabindex="0">
     <h3>But du jeu</h3>
     <p>Découvrir toutes les cartes et les ranger sur les huit fondations, en haut : deux par famille,
       de l'as au roi.</p>
@@ -94,40 +94,104 @@
         coups seulement.</li>
     </ul>
   </div>
-  <form method="dialog"><button>Fermer</button></form>
+  <div class="rules" lang="en" tabindex="0" hidden>
+    <h3>Goal</h3>
+    <p>Reveal every card and build all of them up on the eight foundations at the top: two per suit,
+      from ace to king.</p>
+
+    <h3>Setup</h3>
+    <p>The game uses two 52-card decks. The 11 columns hold from 11 cards on the left down to 1 card
+      on the right, and only the last card of each column is face up. The remaining 38 cards form the
+      stock.</p>
+
+    <h3>Moving cards</h3>
+    <ul>
+      <li>A card goes onto a card one rank higher and of the opposite color: a red 7 on a black 8.</li>
+      <li>An ordered run moves as a unit, whole or in part.</li>
+      <li>An empty column only takes a king, alone or with its run.</li>
+      <li>A face-down card turns over as soon as nothing covers it.</li>
+    </ul>
+
+    <h3>Foundations</h3>
+    <ul>
+      <li>They start with the ace and build up in the same suit: ace, 2, 3… jack, queen, king.</li>
+      <li>An ace revealed during play moves up on its own. Aces that are face up from the start wait
+        for you to move them.</li>
+      <li>The top card can be taken back and placed on a column, except for an ace.</li>
+    </ul>
+
+    <h3>Stock</h3>
+    <ul>
+      <li>Click it whenever you like: one face-up card is dealt to each column, from left to right,
+        including empty columns.</li>
+      <li>Columns that start with a face-up king do not receive a card.</li>
+      <li>The stock can only be used once. The last deal stops when the cards run out.</li>
+    </ul>
+
+    <h3>Controls</h3>
+    <ul>
+      <li>Drag a card to move it, or double-click it to send it to its foundation.</li>
+      <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes a move, <kbd>I</kbd> shows a hint.</li>
+      <li>“Finish” appears when all that is left is putting the cards away.</li>
+    </ul>
+
+    <h3>Strategy tips</h3>
+    <ul>
+      <li><strong>Explore, then undo.</strong> The order of the stock never changes: deal, see where
+        the cards land, undo, then prepare your columns.</li>
+      <li><strong>Deal as late as possible.</strong> Each deal covers almost every column. Move the
+        starting aces up first.</li>
+      <li><strong>Protect your runs with a king.</strong> Put a king in an empty column before dealing:
+        that column will not receive a card, and the following cards will land elsewhere.</li>
+      <li><strong>Don't bury low cards.</strong> Make it a priority to free 2s and 3s covered by higher
+        cards.</li>
+      <li><strong>Clear the short columns first</strong>, on the right, to make room for a king. Avoid
+        breaking up a long run just to turn over one card.</li>
+      <li><strong>Build the foundations early.</strong> You can take the top card back if you need
+        it.</li>
+      <li><strong>Stuck?</strong> Go back to before the last deal instead of undoing just a few
+        moves.</li>
+    </ul>
+  </div>
+  <form method="dialog"><button data-text="close">Fermer</button></form>
 </dialog>
 
 <dialog id="settings-dialog">
-  <h2>Réglages</h2>
+  <h2 data-text="settings">Réglages</h2>
   <fieldset>
-    <legend>Mélange, à partir de la prochaine donne</legend>
+    <legend data-text="language">Langue</legend>
+    <div id="settings-language" class="text-choices"></div>
+  </fieldset>
+  <fieldset>
+    <legend data-text="shuffle">Mélange, à partir de la prochaine donne</legend>
     <div id="settings-shuffle" class="text-choices"></div>
   </fieldset>
   <fieldset>
-    <legend>Couleur du tapis</legend>
+    <legend data-text="table">Couleur du tapis</legend>
     <div id="settings-table" class="choices"></div>
   </fieldset>
   <fieldset>
-    <legend>Au centre des cartes</legend>
+    <legend data-text="center">Au centre des cartes</legend>
     <div id="settings-center" class="choices"></div>
   </fieldset>
   <fieldset>
-    <legend>Dos des cartes</legend>
+    <legend data-text="back">Dos des cartes</legend>
     <div id="settings-back" class="choices"></div>
   </fieldset>
-  <form method="dialog"><button>Fermer</button></form>
+  <form method="dialog"><button data-text="close">Fermer</button></form>
 </dialog>
 
 <dialog id="stats-dialog">
-  <h2>Statistiques</h2>
+  <h2 data-text="stats">Statistiques</h2>
   <table>
-    <thead><tr><th scope="col">Mélange</th><th scope="col">Parfait</th><th scope="col">À la main</th></tr></thead>
+    <thead><tr><th scope="col" data-text="statsShuffle">Mélange</th><th scope="col" data-text="statsPerfect">Parfait</th><th scope="col" data-text="statsByHand">À la main</th></tr></thead>
     <tbody id="stats-rows"></tbody>
   </table>
-  <p>Une donne compte une seule fois, même recommencée. En changer après avoir joué compte comme un abandon.</p>
-  <form method="dialog"><button>Fermer</button></form>
+  <p data-text="statsNote">Une donne compte une seule fois, même recommencée. En changer après avoir joué compte comme un abandon.</p>
+  <form method="dialog"><button data-text="close">Fermer</button></form>
 </dialog>
 
+<script src="textes.js"></script>
 <script src="regles.js"></script>
 <script src="statistiques.js"></script>
 <script src="partie.js"></script>

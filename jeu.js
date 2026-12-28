@@ -1,6 +1,6 @@
-// Affichage et interactions. Les règles sont dans regles.js,
+// Affichage et interactions. Les règles sont dans regles.js, les textes dans textes.js,
 // l'historique et la sauvegarde dans partie.js.
-const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'];
+const { t } = Textes;
 // Le suffixe FE0E demande un symbole texte plutôt qu'un emoji.
 const SYMBOLS = ['♠', '♥', '♣', '♦'].map((s) => s + '\uFE0E');
 const RAISED = 1000;
@@ -25,22 +25,21 @@ let clockAt = performance.now();
 
 // --- Éléments fixes : pioche, fondations, colonnes ---
 
-function makeSlot(tag, label) {
+function makeSlot(tag) {
   const el = document.createElement(tag);
   el.className = 'slot';
-  if (label) el.setAttribute('aria-label', label);
   board.append(el);
   return el;
 }
 
-const stockEl = makeSlot('button', 'Distribuer la pioche');
+const stockEl = makeSlot('button');
 stockEl.id = 'stock';
 const stockCount = document.createElement('div');
 stockCount.id = 'stock-count';
 board.append(stockCount);
 const foundationEls = Array.from({ length: Regles.FOUNDATIONS }, (_, f) => {
   const suit = Regles.foundationSuit(f);
-  const el = makeSlot('div', `Fondation ${Regles.SUITS[suit]}`);
+  const el = makeSlot('div');
   el.textContent = SYMBOLS[suit];
   return el;
 });
@@ -59,7 +58,7 @@ function createCardEl(card) {
   const corner = document.createElement('div');
   corner.className = 'corner';
   const rank = document.createElement('span');
-  rank.textContent = RANKS[card.rank];
+  rank.className = 'rank';
   const suit = document.createElement('span');
   suit.textContent = SYMBOLS[card.suit];
   corner.append(rank, suit);
@@ -67,15 +66,23 @@ function createCardEl(card) {
   center.className = 'center';
   // Les deux versions sont présentes ; le réglage choisit laquelle est affichée.
   const value = document.createElement('span');
-  value.className = 'value';
-  value.textContent = RANKS[card.rank];
+  value.className = 'value rank';
   const symbol = document.createElement('span');
-  symbol.className = 'symbol';
-  symbol.textContent = card.rank > 10 ? RANKS[card.rank] : SYMBOLS[card.suit];
+  symbol.className = card.rank > 10 ? 'symbol rank' : 'symbol';
+  symbol.textContent = SYMBOLS[card.suit];
   center.append(value, symbol);
   el.append(corner, center);
   el.addEventListener('pointerdown', (event) => startDrag(event, card.id));
   return el;
+}
+
+// Lettres des cartes et noms des emplacements, dans la langue choisie.
+function nameCards() {
+  stockEl.setAttribute('aria-label', t('dealStock'));
+  foundationEls.forEach((el, f) => el.setAttribute('aria-label', t('foundation', Regles.foundationSuit(f))));
+  for (const card of Regles.createDeck()) {
+    for (const el of cardEls.get(card.id).querySelectorAll('.rank')) el.textContent = t('rank', card.rank);
+  }
 }
 
 function locate(id) {
@@ -185,7 +192,7 @@ function render(delays = new Map()) {
   const hidden = Regles.hiddenCount(game);
   stockEl.disabled = !stock;
   stockCount.textContent = stock;
-  $('status').textContent = `Pioche : ${stock} · Cachées : ${hidden}`;
+  $('status').textContent = t('status', stock, hidden);
   $('finish').hidden = finishing || !Regles.canFinish(game);
   $('moves').textContent = partie.history.length;
   $('hints').textContent = partie.hints;
@@ -215,10 +222,8 @@ function play(action, delaysFor) {
 
 function celebrate() {
   if (!Regles.isWon(partie.game)) return;
-  ask('Bravo, partie gagnée !',
-    `Les 104 cartes sont sur les fondations, en ${partie.history.length} coups et ${formatTime(partie.elapsed)}, ${
-      partie.hints ? `avec ${partie.hints} indice${partie.hints > 1 ? 's' : ''}` : 'sans indice'}.`,
-    'Fermer', 'Nouvelle partie', start);
+  ask(t('wonTitle'), t('wonText', partie.history.length, formatTime(partie.elapsed), partie.hints),
+    t('close'), t('newGame'), start);
 }
 
 // --- Statistiques ---
@@ -242,21 +247,21 @@ function updateStats(change) {
 $('stats').addEventListener('click', () => {
   if (drag || finishing) return;
   const { parfait, main } = readStats();
-  const rate = ({ won, lost }) => (won + lost ? `${won} sur ${won + lost} (${Math.round(100 * won / (won + lost))} %)` : '0');
+  const rate = ({ won, lost }) => (won + lost ? t('statsRate', won, won + lost) : '0');
   const rows = [
-    ['Parties gagnées', rate],
-    ['Gagnées sans indice', (s) => s.wonWithoutHint],
-    ['Abandonnées', (s) => s.lost],
-    ['Série de victoires en cours', (s) => s.streak],
-    ['Meilleure série', (s) => s.bestStreak],
-    ['Meilleur temps', (s) => (s.bestTime === null ? '–' : formatTime(s.bestTime))],
-    ['Victoire en moins de coups', (s) => (s.fewestMoves === null ? '–' : `${s.fewestMoves} coups`)],
+    ['statsWon', rate],
+    ['statsNoHint', (s) => s.wonWithoutHint],
+    ['statsLost', (s) => s.lost],
+    ['statsStreak', (s) => s.streak],
+    ['statsBestStreak', (s) => s.bestStreak],
+    ['statsBestTime', (s) => (s.bestTime === null ? '–' : formatTime(s.bestTime))],
+    ['statsFewestMoves', (s) => (s.fewestMoves === null ? '–' : t('moves', s.fewestMoves))],
   ];
   $('stats-rows').replaceChildren(...rows.map(([name, value]) => {
     const row = document.createElement('tr');
     const head = document.createElement('th');
     head.scope = 'row';
-    head.textContent = name;
+    head.textContent = t(name);
     row.append(head, ...[parfait, main].map((s) => {
       const cell = document.createElement('td');
       cell.textContent = value(s);
@@ -306,8 +311,6 @@ function nextHint() {
   return hintPlan.get(key);
 }
 
-const RANK_NAMES = { 1: "l'as", 11: 'le valet', 12: 'la dame', 13: 'le roi' };
-const cardName = (card) => `${RANK_NAMES[card.rank] || `le ${card.rank}`} de ${Regles.SUITS[card.suit]}`;
 
 function showHint() {
   if ($('hint').disabled || drag || dialogOpen()) return;
@@ -316,22 +319,21 @@ function showHint() {
   const move = nextHint();
   let text;
   if (!move) {
-    text = 'Pas d\'indice : aucun coup utile trouvé.';
+    text = t('hintNone');
   } else if (move.deal) {
     stockEl.classList.add('hinted');
     cardEls.get(game.stock[0].id).classList.add('hinted');
-    text = 'Indice : distribuez la pioche.';
+    text = t('hintDeal');
   } else {
     const { from, to } = Solveur.endpoints(game, move);
     const cards = Regles.cardsFrom(game, from);
     const pile = to.type === 'column' ? game.columns[to.col] : game.foundations[to.f];
     const under = pile[pile.length - 1];
-    const what = cardName(cards[0]) + (cards.length > 1 ? ' et sa suite' : '');
-    const where = to.type === 'foundation' ? 'sur sa fondation'
-      : under ? `sur ${cardName(under)}` : 'dans la colonne vide';
-    text = from.type === 'foundation'
-      ? `Indice : reprenez ${what} sur la fondation, à poser ${where}.`
-      : `Indice : posez ${what} ${where}.`;
+    const card = t('card', cards[0]);
+    const what = cards.length > 1 ? t('withRun', card) : card;
+    const where = to.type === 'foundation' ? t('ontoFoundation')
+      : under ? t('ontoCard', t('card', under)) : t('ontoEmpty');
+    text = t(from.type === 'foundation' ? 'hintTakeBack' : 'hintMove', what, where);
     pointTo(cards, to, under);
   }
   $('hint-text').textContent = text;
@@ -377,10 +379,7 @@ document.addEventListener('keydown', (event) => {
 let blockedCheck = null;
 
 function showBlocked(blocked) {
-  const text = Regles.hiddenCount(partie.game)
-    ? 'aucune suite de coups ne permet de découvrir une nouvelle carte.'
-    : 'aucune suite de coups ne permet de compléter les fondations.';
-  $('blocked').textContent = blocked ? `Partie bloquée : ${text} Vous pouvez annuler des coups pour tenter un autre chemin.` : '';
+  $('blocked').textContent = blocked ? t(Regles.hiddenCount(partie.game) ? 'blockedHidden' : 'blockedFoundations') : '';
   $('blocked').hidden = !blocked;
   $('hint').disabled = blocked || finishing || Regles.isWon(partie.game);
   if (blocked) clearHint();
@@ -625,14 +624,21 @@ $('dialog').addEventListener('close', () => {
 
 $('new-game').addEventListener('click', () => {
   if (!partie.history.length || Regles.isWon(partie.game)) start();
-  else ask('Nouvelle partie ?', (partie.won ? 'La partie en cours sera effacée.' : 'La partie en cours comptera comme abandonnée.'), 'Continuer la partie', 'Nouvelle partie', start);
+  else {
+    ask(t('newGameTitle'), t(partie.won ? 'newGameErased' : 'newGameLost'),
+      t('keepPlaying'), t('newGame'), start);
+  }
 });
 $('restart').addEventListener('click', () => {
   if (Regles.isWon(partie.game)) restart();
-  else ask('Recommencer ?', 'Vous reprendrez la même donne depuis le début. Vos coups seront effacés.',
-    'Continuer la partie', 'Recommencer', restart);
+  else ask(t('restartTitle'), t('restartText'), t('keepPlaying'), t('restart'), restart);
 });
 
+document.addEventListener('langue', () => {
+  nameCards();
+  render();
+  showBlocked(!$('blocked').hidden);
+});
 
 
 for (const card of Regles.createDeck()) {
@@ -640,6 +646,7 @@ for (const card of Regles.createDeck()) {
   cardEls.set(card.id, el);
   board.append(el);
 }
+nameCards();
 measure();
 partie = restore();
 if (partie) {

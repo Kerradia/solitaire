@@ -41,6 +41,7 @@ Le bouton **Règles** du jeu donne le détail, avec des conseils de stratégie.
 - Annulation illimitée, et possibilité de recommencer la même donne.
 - Indices, et signalement de la plupart des parties bloquées.
 - Statistiques séparées selon le type de mélange.
+- En français ou en anglais : le jeu suit la langue du navigateur, et les réglages permettent d'en choisir une autre.
 - Choix du tapis, du dos des cartes et de ce qui s'affiche en leur centre.
 - Deux mélanges :
   - **Parfait** : chaque donne est tirée entièrement au hasard.
@@ -56,6 +57,7 @@ Le projet est en HTML, CSS et JavaScript, sans étape de compilation.
 |---|---|
 | `index.html`, `style.css`, `jeu.js` | Affichage et interactions |
 | `regles.js` | Règles et mélanges, sans affichage |
+| `textes.js` | Textes français et anglais, sauf les règles du jeu, dans `index.html` |
 | `partie.js` | Partie en cours : historique et sauvegarde |
 | `statistiques.js`, `reglages.js` | Statistiques et réglages |
 | `solveur.js` | Recherche de solutions, indices et parties bloquées |

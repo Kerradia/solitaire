@@ -219,6 +219,7 @@ dialog form { display: flex; justify-content: flex-end; gap: 10px; }
 
 fieldset { margin: 0 0 20px; padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: 10px; }
+#settings-language { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 #settings-dialog { max-width: 36rem; scrollbar-color: var(--line) transparent; }
 .text-choices { display: grid; gap: 8px; }
 .text-choices label {

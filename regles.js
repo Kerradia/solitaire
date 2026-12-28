@@ -1,6 +1,7 @@
 // Règles du solitaire, sans aucun affichage.
 //
 // Carte      : { id, rank: 1 (as) à 13 (roi), suit: 0..3, up: visible ? }
+//              familles : pique, cœur, trèfle, carreau (impair = rouge)
 // Partie     : { columns: 11 listes, stock: liste, foundations: 8 listes }
 // Une source : { type: 'column', col, index } ou { type: 'foundation', f }
 // Une cible  : { type: 'column', col }        ou { type: 'foundation', f }
@@ -8,7 +9,6 @@ const Regles = (() => {
   const COLUMNS = 11;
   const FOUNDATIONS = 8;
   const KING = 13;
-  const SUITS = ['pique', 'cœur', 'trèfle', 'carreau']; // impair = rouge
 
   const isRed = (card) => card.suit % 2 === 1;
   const last = (list) => list[list.length - 1];
@@ -188,7 +188,7 @@ const Regles = (() => {
   }
 
   return {
-    COLUMNS, FOUNDATIONS, SUITS, isRed, foundationSuit, createDeck, shuffle, gather, handShuffle, deal, newGame,
+    COLUMNS, FOUNDATIONS, isRed, foundationSuit, createDeck, shuffle, gather, handShuffle, deal, newGame,
     settle, cardsFrom, canMove, legalTargets, move, receivesStock, dealStock, autoStep,
     hiddenCount, isWon, canFinish,
   };
