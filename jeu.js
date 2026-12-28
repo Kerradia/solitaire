@@ -293,6 +293,23 @@ document.addEventListener('keydown', (event) => {
   $('menu-button').focus();
 });
 
+// --- Plein écran ---
+
+// Le bouton reste caché si le navigateur ne le permet pas, comme sur iPhone.
+$('fullscreen').hidden = !document.fullscreenEnabled;
+$('fullscreen').addEventListener('click', () => {
+  const change = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  change.catch(() => {}); // refusé par le navigateur : l'affichage ne change pas
+});
+// On peut aussi en sortir par la touche Échap ou le geste de retour.
+document.addEventListener('fullscreenchange', () => {
+  const key = document.fullscreenElement ? 'exitFullscreen' : 'fullscreen';
+  $('fullscreen').dataset.text = key;
+  $('fullscreen').textContent = t(key);
+});
+
 // --- Indices ---
 
 let hintTimer;

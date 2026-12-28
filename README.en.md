@@ -44,6 +44,7 @@ The **Rules** button in the game gives the details, along with strategy tips.
 - Hints, and a warning for most blocked games.
 - Separate statistics for each type of shuffle.
 - In French or English: the game follows the browser language, and you can choose another one in the settings.
+- Full screen, to gain space on tablets.
 - Choice of table color, card backs and what is shown in the center of the cards.
 - Two shuffles:
   - **Perfect**: every deal is completely random.

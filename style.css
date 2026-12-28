@@ -279,7 +279,7 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: i
 #stats-dialog p { font-size: 0.875rem; }
 
 /* L'en-tête tient sur une ligne : les boutons moins utilisés passent dans un menu */
-@media (max-width: 1500px) {
+@media (max-width: 1700px) {
   header { position: relative; }
   #menu-button { display: block; }
   #menu { display: none; }

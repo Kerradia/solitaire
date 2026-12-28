@@ -44,6 +44,7 @@ Le bouton **Règles** du jeu donne le détail, avec des conseils de stratégie.
 - Indices, et signalement de la plupart des parties bloquées.
 - Statistiques séparées selon le type de mélange.
 - En français ou en anglais : le jeu suit la langue du navigateur, et les réglages permettent d'en choisir une autre.
+- Plein écran, pour gagner de la place sur tablette.
 - Choix du tapis, du dos des cartes et de ce qui s'affiche en leur centre.
 - Deux mélanges :
   - **Parfait** : chaque donne est tirée entièrement au hasard.
