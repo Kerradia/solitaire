@@ -68,6 +68,10 @@ python -m http.server 8000
 
 Ouvrez ensuite `http://localhost:8000/simulation.html`.
 
+## Utilisation de l'IA
+
+[Claude](https://claude.com), l'assistant d'Anthropic, a été utilisé pour la conception, le code et les tests de ce jeu.
+
 ## Licence
 
 Copyright © 2026 Kerradia
