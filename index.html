@@ -23,9 +23,14 @@
   <button id="rules" data-text="rules">Règles</button>
   <button id="stats" data-text="stats">Statistiques</button>
   <button id="settings" data-text="settings">Réglages</button>
-  <button id="fullscreen" data-text="fullscreen" hidden>Plein écran</button>
   <button id="new-game" data-text="newGame">Nouvelle partie</button>
   </div>
+  <button id="fullscreen" data-label="fullscreen" data-tip="fullscreen" aria-label="Plein écran" title="Plein écran" hidden>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path class="enter" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+      <path class="exit" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/>
+    </svg>
+  </button>
 </header>
 <main id="board"></main>
 <p id="blocked" role="status" hidden></p>

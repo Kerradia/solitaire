@@ -306,8 +306,9 @@ $('fullscreen').addEventListener('click', () => {
 // On peut aussi en sortir par la touche Échap ou le geste de retour.
 document.addEventListener('fullscreenchange', () => {
   const key = document.fullscreenElement ? 'exitFullscreen' : 'fullscreen';
-  $('fullscreen').dataset.text = key;
-  $('fullscreen').textContent = t(key);
+  Object.assign($('fullscreen').dataset, { label: key, tip: key });
+  $('fullscreen').title = t(key);
+  $('fullscreen').setAttribute('aria-label', t(key));
 });
 
 // --- Indices ---

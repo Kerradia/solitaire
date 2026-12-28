@@ -41,6 +41,9 @@ header {
 }
 #menu { display: contents; }
 #menu-button { display: none; }
+#fullscreen { padding: 6px 9px; }
+#fullscreen svg { display: block; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; }
+:root:not(:fullscreen) .exit, :root:fullscreen .enter { display: none; }
 
 h1 { margin: 0; font-size: 1.25rem; font-weight: normal; }
 #status, #score { margin: 0; font-size: 0.95rem; white-space: nowrap; }
@@ -279,7 +282,7 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: i
 #stats-dialog p { font-size: 0.875rem; }
 
 /* L'en-tête tient sur une ligne : les boutons moins utilisés passent dans un menu */
-@media (max-width: 1700px) {
+@media (max-width: 1600px) {
   header { position: relative; }
   #menu-button { display: block; }
   #menu { display: none; }
@@ -300,14 +303,15 @@ kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: i
 }
 @media (max-width: 900px) {
   h1 { display: none; }
-  header { gap: 6px 8px; }
+  header { gap: 6px; padding: 6px 10px; }
+  header > button { padding: 6px 9px; }
   #status, #score, header > button { font-size: 0.875rem; }
 }
 @media (max-width: 600px) {
   .choices { grid-template-columns: repeat(3, 1fr); }
   #board { margin: 8px; }
   header { padding: 6px 8px; }
-  header > button { padding: 6px 9px; }
+  #status, #score { font-size: 0.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
