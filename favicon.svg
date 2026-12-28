@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Deux cartes, pour les deux jeux : un dos et un pique -->
+  <rect x="7" y="7" width="38" height="50" rx="6" transform="rotate(-12 26 32)" fill="#8c2438" stroke="#fbf8ef" stroke-width="2.5"/>
+  <g transform="rotate(7 39 33)">
+    <rect x="19" y="6" width="41" height="54" rx="6" fill="#fbf8ef" stroke="#1d2422" stroke-width="2"/>
+    <path transform="translate(39.5 32)" fill="#1d2422" d="M0-17C4-9 15-4 15 5c0 5-4 8-8 8-2.500 0-4.700-1.200-5.700-3 .4 3.500 2 6 4.700 7.500H-6c2.700-1.500 4.300-4 4.700-7.500-1 1.800-3.200 3-5.700 3-4 0-8-3-8-8 0-9 11-14 15-22z"/>
+  </g>
+</svg>
