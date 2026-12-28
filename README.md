@@ -4,6 +4,10 @@ Un solitaire à 104 cartes et 11 colonnes, qui se joue dans le navigateur. Aucun
 
 ## Jouer
 
+**En ligne** : <https://kerradia.github.io/solitaire/>
+
+**Sur votre ordinateur** :
+
 1. Téléchargez le projet : bouton **Code**, puis **Download ZIP**.
 2. Décompressez-le.
 3. Double-cliquez sur `index.html`.
