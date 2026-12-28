@@ -1,5 +1,7 @@
 # Solitaire à deux jeux
 
+**Français** · [English](README.en.md)
+
 Un solitaire à 104 cartes et 11 colonnes, qui se joue dans le navigateur. Aucune installation, aucune dépendance.
 
 ## Jouer
