@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tests des règles</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
+  .ko { color: #b00020; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Tests des règles</h1>
+<p id="summary">Aucun test exécuté.</p>
+<ul id="results"></ul>
+<script>
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const show = (x) => String(JSON.stringify(x)).slice(0, 200);
+  const assert = {
+    ok(value) { if (!value) throw new Error('condition fausse'); },
+    equal(a, b) { if (a !== b) throw new Error(`obtenu ${show(a)}, attendu ${show(b)}`); },
+    deepEqual(a, b) { if (!same(a, b)) throw new Error(`obtenu ${show(a)}, attendu ${show(b)}`); },
+  };
+  let passed = 0, total = 0;
+  function test(name, run) {
+    total++;
+    const item = document.createElement('li');
+    try {
+      run();
+      passed++;
+      item.textContent = `OK : ${name}`;
+    } catch (error) {
+      item.className = 'ko';
+      item.textContent = `ÉCHEC : ${name} (${error.message})`;
+      console.error(name, error);
+    }
+    document.getElementById('results').append(item);
+    document.getElementById('summary').textContent = `${passed} réussis sur ${total}`;
+  }
+</script>
+<script src="regles.js"></script>
+<script src="partie.js"></script>
+<script src="tests.js"></script>
+<script src="statistiques.js"></script>
+<script src="tests-partie.js"></script>
+<script src="tests-statistiques.js"></script>
+<script src="solveur.js"></script>
+<script src="tests-solveur.js"></script>
+</body>
+</html>

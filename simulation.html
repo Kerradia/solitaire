@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation du solitaire</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d2422; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #ccc; }
+  td { font-variant-numeric: tabular-nums; }
+  input { font: inherit; width: 6rem; padding: 4px 8px; }
+  button { font: inherit; padding: 4px 14px; }
+</style>
+</head>
+<body>
+<h1>Simulation du solitaire</h1>
+<form id="form">
+  <label>Nombre de donnes <input id="count" type="number" min="1" max="10000" value="200"></label>
+  <button id="go">Lancer</button>
+</form>
+<p id="progress" role="status">Prêt.</p>
+<table>
+  <thead><tr><th>Résultat</th><th>Donnes</th><th>Part</th><th>Marge à 95 %</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p>« Gagnable » signifie qu'une solution a été trouvée en connaissant toutes les cartes, puis
+vérifiée avec les règles du jeu. « Indécise » signifie qu'aucune solution n'a été trouvée en 60 essais : la donne peut être gagnable ou non. Le joueur sans retour ne voit que les cartes
+découvertes et n'annule jamais.</p>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let workers = [];
+  let results = [];
+
+  // Intervalle de Wilson, fiable même pour les petites parts.
+  function interval(k, n) {
+    const z = 1.96, p = k / n, d = 1 + z * z / n;
+    const mid = (p + z * z / (2 * n)) / d;
+    const half = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+    return [mid - half, mid + half].map((x) => Math.round(100 * Math.min(1, Math.max(0, x))));
+  }
+
+  function show(total) {
+    const n = results.length;
+    const count = (who, status) => results.filter((r) => r[who].status === status).length;
+    const lines = [
+      ['Gagnable', count('solved', 'won')],
+      ['Indécise', count('solved', 'unknown')],
+      ['Impossible (prouvé)', count('solved', 'impossible')],
+      ['Gagnée par le joueur sans retour', count('blind', 'won')],
+    ];
+    const errors = count('solved', 'error') + count('blind', 'error');
+    if (errors) lines.push(['Erreur de contrôle', errors]);
+    $('rows').replaceChildren(...lines.map(([name, k]) => {
+      const row = document.createElement('tr');
+      const [low, high] = interval(k, n);
+      for (const text of [name, k, `${(100 * k / n).toFixed(1).replace('.', ',')} %`, `${low} à ${high} %`]) {
+        const cell = document.createElement('td');
+        cell.textContent = text;
+        row.append(cell);
+      }
+      return row;
+    }));
+    $('progress').textContent = n < total ? `${n} donnes sur ${total}…` : `Terminé : ${n} donnes.`;
+  }
+
+  $('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const total = Number($('count').value);
+    workers.forEach((w) => w.terminate());
+    results = [];
+    // Donnes différentes de celles (1 à 100) qui ont servi à régler le joueur.
+    let next = 1001;
+    $('progress').textContent = 'Calcul en cours…';
+    workers = Array.from({ length: Math.max(1, (navigator.hardwareConcurrency || 4) - 2) }, () => {
+      const worker = new Worker('simulation-worker.js');
+      const feed = () => { if (next <= 1000 + total) worker.postMessage(next++); };
+      worker.onmessage = ({ data }) => { results.push(data); show(total); feed(); };
+      worker.onerror = (e) => { $('progress').textContent = `Erreur : ${e.message}`; };
+      feed();
+      return worker;
+    });
+  });
+</script>
+</body>
+</html>

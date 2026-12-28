@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solitaire à deux jeux</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Solitaire</h1>
+  <p id="status" role="status"></p>
+  <p id="score">Coups : <span id="moves">0</span> · Indices : <span id="hints">0</span> · Temps : <span id="time">0:00</span></p>
+  <button id="finish" hidden>Terminer</button>
+  <button id="hint" title="Touche I">Indice</button>
+  <button id="undo" title="Ctrl + Z">Annuler</button>
+  <button id="restart" title="Reprendre la même donne depuis le début">Recommencer</button>
+  <button id="rules">Règles</button>
+  <button id="stats">Statistiques</button>
+  <button id="settings">Réglages</button>
+  <button id="new-game">Nouvelle partie</button>
+</header>
+<main id="board"></main>
+<p id="blocked" role="status" hidden></p>
+<p id="hint-text" role="status"></p>
+
+<dialog id="dialog">
+  <h2 id="dialog-title"></h2>
+  <p id="dialog-text"></p>
+  <form method="dialog">
+    <button id="dialog-cancel" value="cancel"></button>
+    <button id="dialog-ok" value="ok">Nouvelle partie</button>
+  </form>
+</dialog>
+
+<dialog id="rules-dialog">
+  <h2>Règles et conseils</h2>
+  <div class="rules" tabindex="0">
+    <h3>But du jeu</h3>
+    <p>Découvrir toutes les cartes et les ranger sur les huit fondations, en haut : deux par famille,
+      de l'as au roi.</p>
+
+    <h3>Mise en place</h3>
+    <p>Le jeu utilise deux paquets de 52 cartes. Les 11 colonnes comptent de 11 cartes à gauche à
+      1 carte à droite, et seule la dernière de chaque colonne est visible. Les 38 cartes restantes
+      forment la pioche.</p>
+
+    <h3>Déplacer les cartes</h3>
+    <ul>
+      <li>Une carte se pose sur la carte juste supérieure, de couleur opposée : un 7 rouge sur un 8 noir.</li>
+      <li>Une suite bien ordonnée se déplace en bloc, en entier ou en partie.</li>
+      <li>Une colonne vide n'accepte qu'un roi, seul ou avec sa suite.</li>
+      <li>Une carte cachée se retourne dès qu'elle n'est plus recouverte.</li>
+    </ul>
+
+    <h3>Fondations</h3>
+    <ul>
+      <li>Elles commencent par l'as et montent dans la même famille : as, 2, 3… valet, dame, roi.</li>
+      <li>Un as découvert en cours de partie y monte tout seul. Ceux qui sont visibles dès la mise en
+        place attendent que vous les montiez.</li>
+      <li>La carte du dessus peut être reprise et reposée dans une colonne, sauf un as.</li>
+    </ul>
+
+    <h3>Pioche</h3>
+    <ul>
+      <li>Quand vous le souhaitez, cliquez dessus : une carte visible est posée sur chaque colonne, de
+        gauche à droite, colonnes vides comprises.</li>
+      <li>Les colonnes qui commencent par un roi visible n'en reçoivent pas.</li>
+      <li>La pioche ne sert qu'une fois. La dernière distribution s'arrête quand il n'y a plus de cartes.</li>
+    </ul>
+
+    <h3>Commandes</h3>
+    <ul>
+      <li>Glissez une carte pour la déplacer, ou double-cliquez pour l'envoyer sur sa fondation.</li>
+      <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> annule un coup, <kbd>I</kbd> affiche un indice.</li>
+      <li>« Terminer » apparaît quand il ne reste plus qu'à ranger les cartes.</li>
+    </ul>
+
+    <h3>Conseils de stratégie</h3>
+    <ul>
+      <li><strong>Explorez, puis annulez.</strong> L'ordre de la pioche ne change pas : distribuez,
+        regardez où tombent les cartes, annulez, puis préparez vos colonnes.</li>
+      <li><strong>Piochez le plus tard possible.</strong> Chaque distribution recouvre presque toutes
+        les colonnes. Montez d'abord les as de départ.</li>
+      <li><strong>Protégez vos suites avec un roi.</strong> Placez un roi dans une colonne vide avant de
+        piocher : elle ne recevra pas de carte, et les suivantes tomberont ailleurs.</li>
+      <li><strong>N'enterrez pas les petites cartes.</strong> Dégagez en priorité les 2 et les 3
+        recouverts par de plus grosses cartes.</li>
+      <li><strong>Videz d'abord les colonnes courtes</strong>, à droite, pour y accueillir un roi. Évitez de
+        casser une longue suite juste pour retourner une carte.</li>
+      <li><strong>Montez tôt sur les fondations.</strong> Vous pourrez reprendre la carte du dessus si elle
+        vous manque.</li>
+      <li><strong>Partie bloquée ?</strong> Remontez avant la dernière distribution plutôt que de quelques
+        coups seulement.</li>
+    </ul>
+  </div>
+  <form method="dialog"><button>Fermer</button></form>
+</dialog>
+
+<dialog id="settings-dialog">
+  <h2>Réglages</h2>
+  <fieldset>
+    <legend>Mélange, à partir de la prochaine donne</legend>
+    <div id="settings-shuffle" class="text-choices"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Couleur du tapis</legend>
+    <div id="settings-table" class="choices"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Au centre des cartes</legend>
+    <div id="settings-center" class="choices"></div>
+  </fieldset>
+  <fieldset>
+    <legend>Dos des cartes</legend>
+    <div id="settings-back" class="choices"></div>
+  </fieldset>
+  <form method="dialog"><button>Fermer</button></form>
+</dialog>
+
+<dialog id="stats-dialog">
+  <h2>Statistiques</h2>
+  <table>
+    <thead><tr><th scope="col">Mélange</th><th scope="col">Parfait</th><th scope="col">À la main</th></tr></thead>
+    <tbody id="stats-rows"></tbody>
+  </table>
+  <p>Une donne compte une seule fois, même recommencée. En changer après avoir joué compte comme un abandon.</p>
+  <form method="dialog"><button>Fermer</button></form>
+</dialog>
+
+<script src="regles.js"></script>
+<script src="statistiques.js"></script>
+<script src="partie.js"></script>
+<script src="solveur.js"></script>
+<script src="reglages.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
